@@ -10,7 +10,8 @@ jobs:
       - name: Clone IffyChan branch
         shell: pwsh
         run: |
-          git clone --depth 1 --branch rtx2060-6gb-v081 https://git.gtahub.st/IffyChan/larp-more-better-6gb.git src
+          git clone --depth 1 --branch rtx2060-6gb-v081 https://git.gtahub.st/IffyChan/larp-more-better-6gb.git C:\iffy
+          Test-Path C:\iffy\third-party\opus-1.5.2\celt\x86\vq_sse.h
 
       - name: Install Rust stable
         shell: pwsh
@@ -22,7 +23,7 @@ jobs:
 
       - name: Build larp (x86-64-v3)
         shell: pwsh
-        working-directory: src
+        working-directory: C:\iffy
         env:
           RUSTFLAGS: -C target-cpu=x86-64-v3
         run: cargo build --locked --release -p larp
@@ -31,8 +32,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force pkg/bin | Out-Null
-          Copy-Item src/target/release/larp.exe pkg/bin/larp.exe
-          Copy-Item src/README_6GB.md pkg/README_6GB.md
+          Copy-Item C:\iffy\target\release\larp.exe pkg/bin/larp.exe
+          Copy-Item C:\iffy\README_6GB.md pkg/README_6GB.md
           Get-FileHash pkg/bin/larp.exe -Algorithm SHA256 | Format-List | Out-File pkg/SHA256.txt
           Compress-Archive -Path pkg/* -DestinationPath iffychan-larp-dropin.zip
 
