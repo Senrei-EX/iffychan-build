@@ -1,0 +1,43 @@
+name: Build IffyChan larp.exe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Clone IffyChan branch
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch rtx2060-6gb-v081 https://git.gtahub.st/IffyChan/larp-more-better-6gb.git src
+
+      - name: Install Rust stable
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+          cargo --version
+
+      - name: Build larp (x86-64-v3)
+        shell: pwsh
+        working-directory: src
+        env:
+          RUSTFLAGS: -C target-cpu=x86-64-v3
+        run: cargo build --locked --release -p larp
+
+      - name: Package drop-in zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force pkg/bin | Out-Null
+          Copy-Item src/target/release/larp.exe pkg/bin/larp.exe
+          Copy-Item src/README_6GB.md pkg/README_6GB.md
+          Get-FileHash pkg/bin/larp.exe -Algorithm SHA256 | Format-List | Out-File pkg/SHA256.txt
+          Compress-Archive -Path pkg/* -DestinationPath iffychan-larp-dropin.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iffychan-larp-dropin
+          path: iffychan-larp-dropin.zip
