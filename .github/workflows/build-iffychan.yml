@@ -13,15 +13,16 @@ jobs:
           git clone --depth 1 --branch rtx2060-6gb-v081 https://git.gtahub.st/IffyChan/larp-more-better-6gb.git C:\iffy
           Test-Path C:\iffy\third-party\opus-1.5.2\celt\x86\vq_sse.h
 
-      - name: Patch opus include
+      - name: Patch canonicalize verbatim prefix
         shell: pwsh
         run: |
-          $vq = 'C:\iffy\third-party\opus-1.5.2\celt\vq.h'
-          (Get-Content $vq -Raw) -replace 'x86/vq_sse\.h', 'vq_sse.h' | Set-Content $vq
           $brs = 'C:\iffy\crates\larp-hle\build.rs'
-          (Get-Content $brs -Raw) -replace '"celt", "silk"', '"celt", "celt/x86", "silk"' | Set-Content $brs
-          Select-String -Path $vq -Pattern 'vq_sse'
-          Select-String -Path $brs -Pattern 'celt/x86'
+          $old = '    let root = root.canonicalize().unwrap_or(root);'
+          $new = '    let root = { let c = root.canonicalize().unwrap_or(root); PathBuf::from(c.to_string_lossy().trim_start_matches(r"\\?\").to_owned()) };'
+          $text = Get-Content $brs -Raw
+          if (-not $text.Contains($old)) { throw 'canonicalize line not found' }
+          $text.Replace($old, $new) | Set-Content $brs
+          Select-String -Path $brs -Pattern 'trim_start_matches'
 
       - name: Install Rust stable
         shell: pwsh
