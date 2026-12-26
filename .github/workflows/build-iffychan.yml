@@ -13,6 +13,16 @@ jobs:
           git clone --depth 1 --branch rtx2060-6gb-v081 https://git.gtahub.st/IffyChan/larp-more-better-6gb.git C:\iffy
           Test-Path C:\iffy\third-party\opus-1.5.2\celt\x86\vq_sse.h
 
+      - name: Patch opus include
+        shell: pwsh
+        run: |
+          $vq = 'C:\iffy\third-party\opus-1.5.2\celt\vq.h'
+          (Get-Content $vq -Raw) -replace 'x86/vq_sse\.h', 'vq_sse.h' | Set-Content $vq
+          $brs = 'C:\iffy\crates\larp-hle\build.rs'
+          (Get-Content $brs -Raw) -replace '"celt", "silk"', '"celt", "celt/x86", "silk"' | Set-Content $brs
+          Select-String -Path $vq -Pattern 'vq_sse'
+          Select-String -Path $brs -Pattern 'celt/x86'
+
       - name: Install Rust stable
         shell: pwsh
         run: |
