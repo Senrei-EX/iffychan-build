@@ -1,0 +1,17 @@
+# IffyChan overrides disesuaikan buat RTX 3050 Laptop 4GB, RAM 16GB
+# Tambahkan ke D:\Games\LARP\lmb.toml, gabung dengan [launcher] dan [overrides] yang sudah ada.
+# Jangan timpa setting LMB yang sudah jalan: budget 2600, 720p DLSS perf preset K,
+# Streamline 3x, texture 2 levels down, low_memory on, card_budget 3400,
+# texture_bias nyquist, latency reflex_boost, prewarm essential.
+
+[launcher]
+allow_custom_binary = true
+
+[overrides]
+LARP_BUDGET_FIT = "0"
+LARP_CPU_VARIANT = "x86-64-v3"
+LARP_KEPT_HOLES_CREDIT = "0"
+LARP_RESIDENCY_PRIORITY = "1"
+LARP_RRB = "1"
+LARP_RRB_MARGIN_MB = "0"
+LARP_TEXTURE_DETAIL = "1024"
